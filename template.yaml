@@ -1,0 +1,79 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Serverless Expense Tracker using API Gateway HTTP API, AWS Lambda (Python 3.13), and DynamoDB.
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Timeout: 10
+    MemorySize: 128
+
+Resources:
+  ExpenseHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      CorsConfiguration:
+        AllowOrigins:
+          - '*'
+        AllowHeaders:
+          - content-type
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+
+  ExpensesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub '${AWS::StackName}-expenses'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: user_id
+          AttributeType: S
+        - AttributeName: expense_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: user_id
+          KeyType: HASH
+        - AttributeName: expense_id
+          KeyType: RANGE
+
+  ExpenseApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handler.lambda_handler
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref ExpensesTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ExpensesTable
+      Events:
+        CreateExpense:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ExpenseHttpApi
+            Path: /expenses
+            Method: POST
+        ListExpenses:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ExpenseHttpApi
+            Path: /expenses
+            Method: GET
+        GetSummary:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ExpenseHttpApi
+            Path: /summary
+            Method: GET
+
+Outputs:
+  ApiBaseUrl:
+    Description: Base URL of the HTTP API endpoint ($default stage)
+    Value: !Sub 'https://${ExpenseHttpApi}.execute-api.${AWS::Region}.amazonaws.com'
+  DynamoDBTableName:
+    Description: Name of the DynamoDB expenses table
+    Value: !Ref ExpensesTable

@@ -1,0 +1,17 @@
+# AWS SAM build and config artifacts
+.aws-sam/
+samconfig.toml
+
+# Environment variables
+.env
+.env.*
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/

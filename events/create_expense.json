@@ -1,0 +1,25 @@
+{
+  "version": "2.0",
+  "routeKey": "POST /expenses",
+  "rawPath": "/expenses",
+  "rawQueryString": "",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "requestContext": {
+    "accountId": "123456789012",
+    "apiId": "local-api",
+    "domainName": "localhost",
+    "http": {
+      "method": "POST",
+      "path": "/expenses",
+      "protocol": "HTTP/1.1",
+      "sourceIp": "127.0.0.1",
+      "userAgent": "sam-cli-local"
+    },
+    "routeKey": "POST /expenses",
+    "stage": "$default"
+  },
+  "body": "{\"user_id\":\"demo-user\",\"category\":\"Food\",\"description\":\"Team lunch at cafe\",\"amount\":24.50,\"expense_date\":\"2026-12-10\"}",
+  "isBase64Encoded": false
+}
